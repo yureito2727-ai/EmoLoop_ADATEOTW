@@ -69,3 +69,7 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
         Route::post('/tai-khoan/chuyen/{user}', [ChuyenTaiKhoanController::class, 'chuyen'])->name('tai-khoan.chuyen');
     Route::post('/tai-khoan/them-tai-khoan', [ChuyenTaiKhoanController::class, 'them'])->name('tai-khoan.them-tk');
     Route::post('/tai-khoan/go-tai-khoan/{user}', [ChuyenTaiKhoanController::class, 'go'])->name('tai-khoan.go-tk');
+    Route::middleware('auth')->post('/game/chuong/{chuong}/vao', [GameEngineController::class, 'vaoChuong'])
+    ->name('game.vao');
+Route::middleware('auth')->post('/game/chuong/{chuong}/hoan-thanh', [GameEngineController::class, 'hoanThanhChuong'])
+    ->name('game.hoan-thanh');

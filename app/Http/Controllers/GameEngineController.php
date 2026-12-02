@@ -6,6 +6,7 @@ use App\Models\Chuong;
 use App\Models\TienTrinh;
 use App\Support\ChonAnh;
 use Illuminate\Http\Request;
+use App\Services\MaGiamService;
 
 class GameEngineController extends Controller
 {
@@ -65,6 +66,67 @@ class GameEngineController extends Controller
             'nguong'   => $nguong,
             'noi_dung' => $noiDung,
         ]);
+    }
+        public function hoanThanhChuong(Request $request, Chuong $chuong, MaGiamService $maGiam)
+    {
+        abort_unless($chuong->da_xuat_ban, 404);
+        $user = $request->user();
+
+        $tt = TienTrinh::where('user_id', $user->id)
+            ->where('nhan_vat_id', $chuong->nhan_vat_id)
+            ->first();
+
+        // Phải đã vào chương này (chương không bị khóa)
+        abort_unless($tt, 403);
+        abort_if($chuong->thu_tu > $tt->chuong->thu_tu, 403, 'Chương này đang bị khóa.');
+
+        $data = $request->validate([
+            'diem'    => 'required|array',
+            'diem.hy' => 'required|integer|min:0|max:1000',
+            'diem.no' => 'required|integer|min:0|max:1000',
+            'diem.ai' => 'required|integer|min:0|max:1000',
+            'diem.o'  => 'required|integer|min:0|max:1000',
+        ]);
+        $diem = $data['diem'];
+
+        $dat = $this->datDieuKien($diem, $chuong->noi_dung['dieu_kien'] ?? []);
+
+        $maMoi = [];
+        $chuongKeId = null;
+
+        if ($dat) {
+            $maMoi = $maGiam->capKhiQuaChuong($user, $chuong->id);
+
+            $ke = Chuong::where('nhan_vat_id', $chuong->nhan_vat_id)
+                ->where('da_xuat_ban', true)
+                ->where('thu_tu', '>', $chuong->thu_tu)
+                ->orderBy('thu_tu')
+                ->first();
+
+            // Mở chương kế khi vừa qua chương xa nhất đã mở
+            if ($ke && $chuong->thu_tu == $tt->chuong->thu_tu) {
+                $tt->chuong_id = $ke->id;
+                $tt->save();
+            }
+            $chuongKeId = $ke?->id;
+        }
+
+        return response()->json([
+            'dat'        => $dat,
+            'ma_moi'     => $maMoi,
+            'chuong_ke'  => $chuongKeId,
+        ]);
+    }
+
+    /** dieu_kien dạng {"hy": 15}: mỗi cảm xúc phải đạt từ mức đó trở lên. */
+    private function datDieuKien(array $diem, array $dieuKien): bool
+    {
+        foreach ($dieuKien as $cx => $toiThieu) {
+            if (($diem[$cx] ?? 0) < $toiThieu) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public function trangChoi(Chuong $chuong)
