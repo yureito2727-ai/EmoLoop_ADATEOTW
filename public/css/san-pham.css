@@ -341,3 +341,8 @@
 @media(prefers-reduced-motion:reduce){.pd-rec-card{transition:none}}
 .pd-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#0e0e10;border:1px solid #ffdd57;color:#ffdd57;border-radius:14px;padding:12px 20px;font-size:.95rem;opacity:0;pointer-events:none;transition:.25s;z-index:1080}
 .pd-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pd-price.has-sale { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.pd-price-old { color: #8a7a90; text-decoration: line-through; font-size: .7em; font-weight: 600; }
+.pd-price-new { color: #e0262d; font-weight: 800; }
+.pd-price-tag { background: #ffd95a; color: #2a0f2e; border-radius: 999px; padding: 3px 12px; font-size: .45em; font-weight: 800; }
+.pd-hint { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #6f5a75; }

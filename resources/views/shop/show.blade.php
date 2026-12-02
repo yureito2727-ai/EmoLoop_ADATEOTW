@@ -73,7 +73,19 @@
         {{-- Thông tin sản phẩm --}}
         <section class="pd-info">
             <h1>{{ $sp->ten }}</h1>
-            <p class="pd-price">{{ number_format($sp->gia, 0, ',', '.') }}đ</p>
+                        @if ($giam['ma'])
+                <p class="pd-price has-sale">
+                    <span class="pd-price-old">{{ number_format($sp->gia, 0, ',', '.') }}đ</span>
+                    <span class="pd-price-new">{{ number_format($giam['gia_sau'], 0, ',', '.') }}đ</span>
+                    <span class="pd-price-tag">Mã {{ $giam['ma'] }} {{ $giam['nhan'] }}</span>
+                </p>
+            @else
+                <p class="pd-price">{{ number_format($sp->gia, 0, ',', '.') }}đ</p>
+            @endif
+
+            @foreach ($giam['goi_y'] as $dong)
+                <p class="pd-hint"><i class="bi bi-gift"></i> {{ $dong }}</p>
+            @endforeach
 
             <div class="pd-qty-row">
                 @if ($conHang)

@@ -70,6 +70,7 @@ public function show(SanPham $sanPham)
         'sp' => $sanPham,
         'anh' => $sanPham->thu_vien_anh,
         'goiY' => $goiY,
+        'giam' => $sanPham->giamGiaCho(auth()->user()),
     ]);
 }
 

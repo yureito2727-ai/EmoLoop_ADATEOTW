@@ -80,5 +80,64 @@ public function getThuVienAnhAttribute(): array
         ->values()
         ->all();
 }
+    // Số tiền giảm trên 1 sản phẩm của một mã (cùng công thức với ThanhToanController)
+    private function tienGiamCuaMa(MaGiam $m): float
+    {
+        $gia = (float) $this->gia;
 
+        return in_array($m->loai_giam, ['phan_tram', '%'], true)
+            ? round($gia * (float) $m->gia_tri / 100)
+            : min($gia, (float) $m->gia_tri);
+    }
+
+    // Thông tin giảm giá hiển thị ở trang chi tiết, tùy người đang xem
+    public function giamGiaCho(?User $user): array
+    {
+        $dsMa = $this->maGiamHieuLuc;
+        $gia = (float) $this->gia;
+
+        $daNhan = $user
+            ? \Illuminate\Support\Facades\DB::table('nguoi_dung_ma_giam')
+                ->where('user_id', $user->id)
+                ->whereIn('ma_giam_id', $dsMa->pluck('id'))
+                ->get()
+                ->keyBy('ma_giam_id')
+            : collect();
+
+        $tot = null;
+        $giamMax = 0;
+        $goiY = [];
+
+        foreach ($dsMa as $m) {
+            $dong = $daNhan->get($m->id);
+
+            if ($dong && ! $dong->da_su_dung) {
+                $g = $this->tienGiamCuaMa($m);
+                if ($g > $giamMax) {
+                    $giamMax = $g;
+                    $tot = $m;
+                }
+            } elseif (! $dong && $m->chuong_id) {
+                $chuong = Chuong::find($m->chuong_id);
+                if ($chuong) {
+                    $goiY[] = 'Qua chương ' . $chuong->thu_tu . ' để nhận mã ' . $m->ma
+                        . ' (giảm ' . $this->nhanGiam($m) . ')';
+                }
+            }
+        }
+
+        return [
+            'ma'      => $tot?->ma,
+            'nhan'    => $tot ? '-' . $this->nhanGiam($tot) : null,
+            'gia_sau' => $gia - $giamMax,
+            'goi_y'   => $goiY,
+        ];
+    }
+
+    private function nhanGiam(MaGiam $m): string
+    {
+        return in_array($m->loai_giam, ['phan_tram', '%'], true)
+            ? (float) $m->gia_tri . '%'
+            : number_format((float) $m->gia_tri, 0, ',', '.') . 'đ';
+    }
 }

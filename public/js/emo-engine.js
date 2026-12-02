@@ -37,7 +37,8 @@
     anh: '',              // ảnh đang hiển thị
     anhDaGap: new Set(),  // các ảnh đã xuất hiện trong chương
     soLanDoi: 0,          // số lần ảnh đổi ở cột mốc lớn
-    vatPham: [],          // sẽ nối ở bước game-shop
+    vatPham: [], 
+   chuongKe: null,       // id chương kế (server trả về khi đạt)      
   };
 
   /* ---------- Chọn ảnh (bản JS của App\Support\ChonAnh) ---------- */
@@ -224,6 +225,47 @@
     hienThoai(t);
   }
 
+    /* ---------- Báo server đã hoàn thành chương: nhận mã giảm giá, mở chương kế ---------- */
+  function hienMaMoi(ds) {
+    let box = $('tk-ma');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tk-ma';
+      box.className = 'tk-ma';
+      $('tk-kq').insertAdjacentElement('afterend', box);
+    }
+    box.innerHTML = '';
+    ds.forEach(m => {
+      const gt = Number(m.gia_tri);
+      const giam = m.loai_giam === '%' ? gt + '%' : gt.toLocaleString('vi-VN') + 'đ';
+      const p = document.createElement('p');
+      p.textContent = 'Bạn nhận được mã ' + m.ma + ' (giảm ' + giam + ')';
+      box.appendChild(p);
+    });
+  }
+
+  async function guiHoanThanh() {
+    try {
+      const res = await fetch(g.dataset.vao.replace(/\/vao$/, '/hoan-thanh'), {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ diem: st.diem }),
+      });
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json();
+      if (!d.dat) return; // server không công nhận đạt: giữ nút khóa
+      st.chuongKe = d.chuong_ke;
+      hienMaMoi(d.ma_moi || []);
+      $('tk-next').disabled = false;
+    } catch (e) {
+      bao('Không lưu được kết quả, hãy thử lại.');
+    }
+  }
+
   /* ---------- Hết truyện: giữ nguyên màn chơi, chờ người chơi bấm Kết thúc ---------- */
   function hienKetThuc() {
     capNhatTienTrinh(st.cotMoc.length);
@@ -311,7 +353,8 @@
     kq.textContent = dat ? 'Đạt' : 'Chưa đạt';
     kq.className = 'tk-result ' + (dat ? 'pass' : 'fail');
 
-    $('tk-next').disabled = !dat;
+        $('tk-next').disabled = true; // chờ server xác nhận rồi mới mở
+    if (dat) guiHoanThanh();
   }
 
   function noiNut() {
@@ -333,7 +376,10 @@
     $('tk-back').addEventListener('click', () => { location.href = tk.dataset.dsChuong || tk.dataset.thoat; });
     $('tk-thoat').addEventListener('click', () => { location.href = tk.dataset.thoat; });
     $('tk-again').addEventListener('click', () => location.reload()); // vào lại = đặt lại điểm khởi đầu
-    $('tk-next').addEventListener('click', () => bao('Chương tiếp theo sẽ nối ở bước 5.'));
+       $('tk-next').addEventListener('click', () => {
+      if (!st.chuongKe) return bao('Bạn đã hoàn thành chương cuối hiện có.');
+      location.href = g.dataset.vao.replace(/\/\d+\/vao$/, '/' + st.chuongKe);
+    });
     $('tk-menu').addEventListener('click', () => bao('Menu game sẽ làm sau.'));
   }
 

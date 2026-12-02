@@ -262,3 +262,6 @@ body.tk-mode main { background: #000; color: #f5f3f4; }
     background-size: cover;
     background-position: center;
 }
+
+.tk-ma { margin-top: 12px; text-align: center; font-weight: 800; }
+.tk-ma p { margin: 4px 0; }
