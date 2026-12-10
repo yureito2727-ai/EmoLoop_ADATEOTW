@@ -121,3 +121,6 @@ body.page-thanh-toan{background:#000}
   .tt-sumbox{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.tt *{transition:none!important}}
+
+.tt-pick{display:block;margin-top:6px;max-width:100%;font:inherit;font-size:.8rem;color:var(--tt-pink);background:#000;border:1px solid var(--tt-line);border-radius:12px;padding:6px 10px}
+.tt .tt-total .old[hidden]{display:none}

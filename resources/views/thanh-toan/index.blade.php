@@ -86,19 +86,22 @@
                 </div>
                 <div>
                   <a class="tt-name" href="{{ $d['url'] }}">{{ $d['ten'] }}</a>
-                  @if ($d['ma'])
-                    <div class="tt-code">Mã giảm: {{ $d['ma'] }} ({{ $d['nhan'] }})</div>
+                  @if ($d['ds_ma']->isNotEmpty())
+                    <select class="tt-pick" name="chon_ma[{{ $d['id'] }}]" data-tien="{{ $d['thanh_tien'] }}" aria-label="Mã giảm cho {{ $d['ten'] }}">
+                      <option value="" data-giam="0">Không dùng mã</option>
+                      @foreach ($d['ds_ma'] as $m)
+                        <option value="{{ $m['id'] }}" data-giam="{{ $m['giam'] }}" @selected($d['ma_id'] === $m['id'])>{{ $m['ma'] }} ({{ $m['nhan'] }})</option>
+                      @endforeach
+                    </select>
                   @else
-                    <div class="tt-code none">Chưa áp mã giảm</div>
+                    <div class="tt-code none">Bạn chưa có mã cho sản phẩm này</div>
                   @endif
                 </div>
               </div>
               <div class="tt-price">{{ $vnd($d['gia']) }}</div>
               <div class="tt-q">x{{ $d['so_luong'] }}</div>
               <div class="tt-total">
-                @if ($d['giam'] > 0)
-                  <span class="old">{{ $vnd($d['thanh_tien']) }}</span>
-                @endif
+                <span class="old" @if ($d['giam'] <= 0) hidden @endif>{{ $vnd($d['thanh_tien']) }}</span>
                 <span class="now">{{ $vnd($d['thanh_toan']) }}</span>
               </div>
             </article>
@@ -116,7 +119,7 @@
             @if ($tinh['giam_ship'] > 0)
               <span class="tt-chip">Voucher vận chuyển: −{{ $vnd($tinh['giam_ship']) }}</span>
             @endif
-            <div class="tt-subtotal">Tổng tiền ({{ $tinh['so_dong'] }} sản phẩm): <b>{{ $vnd($tinh['hang_sau_giam']) }}</b></div>
+            <div class="tt-subtotal">Tổng tiền ({{ $tinh['so_dong'] }} sản phẩm): <b id="vHang">{{ $vnd($tinh['hang_sau_giam']) }}</b></div>
           </div>
         </div>
       </section>
@@ -145,8 +148,8 @@
         <div class="tt-sumbox">
           <div class="tt-row"><span>Số tiền hàng</span><span>{{ $vnd($tinh['hang']) }}</span></div>
           <div class="tt-row"><span>Tiền vận chuyển</span><span>{{ $vnd($tinh['phi']) }}</span></div>
-          <div class="tt-row"><span>Ưu đãi và voucher</span><span class="disc">−{{ $vnd($tinh['tien_giam']) }}</span></div>
-          <div class="tt-grand"><span>Tổng</span><b>{{ $vnd($tinh['tong']) }}</b></div>
+          <div class="tt-row"><span>Ưu đãi và voucher</span><span class="disc" id="vGiam">−{{ $vnd($tinh['tien_giam']) }}</span></div>
+          <div class="tt-grand"><span>Tổng</span><b id="vTong">{{ $vnd($tinh['tong']) }}</b></div>
           <button class="tt-btn" id="order" type="submit">Đặt hàng</button>
         </div>
       </section>
@@ -204,6 +207,24 @@
       the4.value=digits.slice(-4);
     }
     document.getElementById('order').disabled=true;
+  });
+
+  // Đổi mã giảm: cập nhật lại số tiền trên màn hình (server vẫn tính lại khi đặt)
+  var picks=document.querySelectorAll('.tt-pick');
+  function tien(n){return Math.round(n).toLocaleString('vi-VN')+'đ'}
+  picks.forEach(function(p){
+    p.addEventListener('change',function(){
+      var item=p.closest('.tt-item');
+      var giam=+p.selectedOptions[0].dataset.giam;
+      item.querySelector('.old').hidden=!giam;
+      item.querySelector('.now').textContent=tien(p.dataset.tien-giam);
+
+      var tong=0;
+      picks.forEach(function(x){tong+=+x.selectedOptions[0].dataset.giam});
+      document.getElementById('vHang').textContent=tien({{ $tinh['hang'] }}-tong);
+      document.getElementById('vGiam').textContent='−'+tien(tong+{{ $tinh['giam_ship'] }});
+      document.getElementById('vTong').textContent=tien({{ $tinh['hang'] + $tinh['phi'] - $tinh['giam_ship'] }}-tong);
+    });
   });
 })();
 </script>

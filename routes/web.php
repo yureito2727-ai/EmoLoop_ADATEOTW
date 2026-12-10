@@ -65,6 +65,8 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::get('don-hang/{donHang}', [\App\Http\Controllers\Admin\DonHangController::class, 'show'])->name('don-hang.show');
     Route::patch('don-hang/{donHang}/tiep', [\App\Http\Controllers\Admin\DonHangController::class, 'tiep'])->name('don-hang.tiep');
     Route::patch('don-hang/{donHang}/huy', [\App\Http\Controllers\Admin\DonHangController::class, 'huy'])->name('don-hang.huy');
+    Route::resource('ma-giam', \App\Http\Controllers\Admin\MaGiamController::class)->except('show')->parameters(['ma-giam' => 'maGiam']);
+    Route::patch('ma-giam/{maGiam}/bat-tat', [\App\Http\Controllers\Admin\MaGiamController::class, 'batTat'])->name('ma-giam.bat-tat');
 });
    
 Route::middleware('auth')->group(function () {

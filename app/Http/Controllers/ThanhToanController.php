@@ -29,7 +29,7 @@ class ThanhToanController extends Controller
         return view('thanh-toan.index', [
             'user' => $user,
             'dcLuu' => DiaChi::where('user_id', $user->id)->latest('id')->first(),
-            'tinh' => $this->tinh($rows, $user->id),
+                        'tinh' => $this->tinh($rows, $user->id, (array) old('chon_ma', [])),
             'giaoTu' => now()->addDays(3),
             'giaoDen' => now()->addDays(5),
         ]);
@@ -51,6 +51,8 @@ class ThanhToanController extends Controller
             'dia_chi' => ['required', 'string', 'max:500'],
             'phuong_thuc' => ['required', 'in:cod,the'],
             'the_4_so_cuoi' => ['required_if:phuong_thuc,the', 'nullable', 'digits:4'],
+            'chon_ma' => ['nullable', 'array'],
+            'chon_ma.*' => ['nullable', 'integer'],
         ], [], [
             'ten_nguoi_nhan' => 'tên người nhận',
             'so_dien_thoai' => 'số điện thoại',
@@ -81,7 +83,16 @@ class ThanhToanController extends Controller
                 }
             }
 
-            $tinh = $this->tinh($rows, $user->id);
+                        $chonMa = $data['chon_ma'] ?? [];
+            $tinh = $this->tinh($rows, $user->id, $chonMa);
+
+            foreach ($tinh['dong'] as $d) {
+                if (! empty($chonMa[$d['id']]) && $d['ma_id'] !== (int) $chonMa[$d['id']]) {
+                    throw ValidationException::withMessages([
+                        'chon_ma' => 'Mã bạn chọn không còn dùng được, vui lòng kiểm tra lại.',
+                    ]);
+                }
+            }
 
             $donHang = DonHang::create([
                 'user_id' => $user->id,
@@ -153,7 +164,7 @@ class ThanhToanController extends Controller
         return $query->get()->filter(fn ($row) => $row->sanPham)->values();
     }
 
-    private function tinh(Collection $rows, int $userId): array
+       private function tinh(Collection $rows, int $userId, array $chonMa = []): array
     {
         $maCuaToi = MaGiam::conHieuLuc()
             ->whereIn(
@@ -171,30 +182,36 @@ class ThanhToanController extends Controller
         $maChinh = null;
         $giamMax = 0;
 
-        $dong = $rows->map(function ($row) use ($maCuaToi, &$maDung, &$maChinh, &$giamMax) {
+                $dong = $rows->map(function ($row) use ($maCuaToi, $chonMa, &$maDung, &$maChinh, &$giamMax) {
             $gia = (float) $row->sanPham->gia;
-            $giamDon = 0;
-            $ma = null;
 
-            foreach ($maCuaToi->get($row->san_pham_id, collect()) as $m) {
-                $g = in_array($m->loai_giam, ['phan_tram', '%'], true)
-                    ? round($gia * (float) $m->gia_tri / 100)
-                    : min($gia, (float) $m->gia_tri);
+            $dsMa = $maCuaToi->get($row->san_pham_id, collect())->map(function ($m) use ($gia, $row) {
+                $phanTram = in_array($m->loai_giam, ['phan_tram', '%'], true);
+                $g = $phanTram ? round($gia * (float) $m->gia_tri / 100) : min($gia, (float) $m->gia_tri);
 
-                if ($g > $giamDon) {
-                    $giamDon = $g;
-                    $ma = $m;
-                }
-            }
+                return [
+                    'id' => $m->id,
+                    'ma' => $m->ma,
+                    'giam' => $g * $row->so_luong,
+                    'nhan' => $phanTram
+                        ? '-' . (float) $m->gia_tri . '%'
+                        : '-' . number_format((float) $m->gia_tri, 0, ',', '.') . 'đ',
+                ];
+            })->sortByDesc('giam')->values();
 
-            $giam = $giamDon * $row->so_luong;
+            // Chưa chọn gì thì lấy mã tốt nhất; chọn "Không dùng mã" thì bỏ qua
+            $ma = array_key_exists($row->id, $chonMa)
+                ? $dsMa->firstWhere('id', (int) $chonMa[$row->id])
+                : $dsMa->first();
+
+            $giam = $ma['giam'] ?? 0;
 
             if ($ma) {
-                $maDung[] = $ma->id;
+                $maDung[] = $ma['id'];
 
                 if ($giam > $giamMax) {
                     $giamMax = $giam;
-                    $maChinh = $ma->id;
+                    $maChinh = $ma['id'];
                 }
             }
 
@@ -211,12 +228,8 @@ class ThanhToanController extends Controller
                 'thanh_tien' => $thanhTien,
                 'giam' => $giam,
                 'thanh_toan' => $thanhTien - $giam,
-                'ma' => $ma ? $ma->ma : null,
-                'nhan' => $ma
-                    ? (in_array($ma->loai_giam, ['phan_tram', '%'], true)
-                        ? '-' . (float) $ma->gia_tri . '%'
-                        : '-' . number_format((float) $ma->gia_tri, 0, ',', '.') . 'đ')
-                    : null,
+                'ds_ma' => $dsMa,
+                'ma_id' => $ma['id'] ?? null,
             ];
         })->values();
 

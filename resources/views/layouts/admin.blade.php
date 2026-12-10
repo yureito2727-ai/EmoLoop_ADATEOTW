@@ -30,6 +30,7 @@
                     <a class="nav-link {{ request()->routeIs('admin.san-pham.*') ? 'active' : '' }}" href="{{ route('admin.san-pham.index') }}">Sản phẩm</a>
                      <a class="nav-link {{ request()->routeIs('admin.ton-kho*') ? 'active' : '' }}" href="{{ route('admin.ton-kho') }}">Tồn kho</a>
                      <a class="nav-link {{ request()->routeIs('admin.don-hang.*') ? 'active' : '' }}" href="{{ route('admin.don-hang.index') }}">Đơn hàng</a>
+                     <a class="nav-link {{ request()->routeIs('admin.ma-giam.*') ? 'active' : '' }}" href="{{ route('admin.ma-giam.index') }}">Mã giảm giá</a>
             </nav>
             <main class="col-md-10">
                 @if (session('ok')) <div class="alert alert-success">{{ session('ok') }}</div> @endif
