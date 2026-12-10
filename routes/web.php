@@ -58,6 +58,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.danh-muc.index'))->name('home');
     Route::resource('danh-muc', LoaiSanPhamController::class)->except('show')->parameters(['danh-muc' => 'loaiSanPham']);
+    Route::resource('san-pham', SanPhamController::class)->except('show')->parameters(['san-pham' => 'sanPham']);
+    Route::get('ton-kho', [SanPhamController::class, 'tonKho'])->name('ton-kho');
+    Route::patch('ton-kho/{sanPham}', [SanPhamController::class, 'capNhatKho'])->name('ton-kho.update');
 });
    
 Route::middleware('auth')->group(function () {
