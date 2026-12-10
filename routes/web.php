@@ -54,22 +54,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/thanh-toan', [ThanhToanController::class, 'store'])->name('thanh-toan.store');
     Route::get('/thanh-toan/xong/{donHang}', [ThanhToanController::class, 'xong'])->name('thanh-toan.xong');
 });
-/*
+
 Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(function () {
-    Route::get('/', fn () => redirect()->route('admin.san-pham.index'))->name('home');
-    Route::resource('san-pham', SanPhamController::class)->except('show')->parameters(['san-pham' => 'sanPham']);
+    Route::get('/', fn () => redirect()->route('admin.danh-muc.index'))->name('home');
     Route::resource('danh-muc', LoaiSanPhamController::class)->except('show')->parameters(['danh-muc' => 'loaiSanPham']);
 });
-*/
-
+   
+Route::middleware('auth')->group(function () {
     Route::get('/tai-khoan/don-hang', [TaiKhoanDonHangController::class, 'index'])->name('tai-khoan.don-hang');
     Route::get('/tai-khoan/don-hang/{donHang}', [TaiKhoanDonHangController::class, 'show'])->name('tai-khoan.don-hang.show');
     Route::post('/tai-khoan/don-hang/{donHang}/huy', [TaiKhoanDonHangController::class, 'huy'])->name('tai-khoan.don-hang.huy');
 
-        Route::post('/tai-khoan/chuyen/{user}', [ChuyenTaiKhoanController::class, 'chuyen'])->name('tai-khoan.chuyen');
+    Route::post('/tai-khoan/chuyen/{user}', [ChuyenTaiKhoanController::class, 'chuyen'])->name('tai-khoan.chuyen');
     Route::post('/tai-khoan/them-tai-khoan', [ChuyenTaiKhoanController::class, 'them'])->name('tai-khoan.them-tk');
     Route::post('/tai-khoan/go-tai-khoan/{user}', [ChuyenTaiKhoanController::class, 'go'])->name('tai-khoan.go-tk');
-    Route::middleware('auth')->post('/game/chuong/{chuong}/vao', [GameEngineController::class, 'vaoChuong'])
-    ->name('game.vao');
-Route::middleware('auth')->post('/game/chuong/{chuong}/hoan-thanh', [GameEngineController::class, 'hoanThanhChuong'])
-    ->name('game.hoan-thanh');
+
+    Route::post('/game/chuong/{chuong}/hoan-thanh', [GameEngineController::class, 'hoanThanhChuong'])->name('game.hoan-thanh');
+});
