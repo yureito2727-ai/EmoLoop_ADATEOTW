@@ -49,14 +49,13 @@ class DonHang extends Model
         return $this->trang_thai === 'cho_xac_nhan';
     }
 
-    // Hủy đơn: trả tồn kho, trả mã giảm, đổi trạng thái. Trả về false nếu đơn không còn hủy được.
-    // Cả trang khách lẫn trang quản trị sau này đều gọi hàm này.
-    public function huy(): bool
+        // Hủy đơn: trả tồn kho, trả mã giảm, đổi trạng thái. $choPhep: các trạng thái được phép hủy.
+    public function huy(array $choPhep = ['cho_xac_nhan']): bool
     {
-        return DB::transaction(function () {
+        return DB::transaction(function () use ($choPhep) {
             $don = static::whereKey($this->id)->lockForUpdate()->first();
 
-            if (! $don->coTheHuy()) {
+            if (! in_array($don->trang_thai, $choPhep, true)) {
                 return false;
             }
 
@@ -65,9 +64,17 @@ class DonHang extends Model
             }
 
             if ($don->ma_giam_id) {
+                // Mọi mã dùng cho đơn này có ngay_su_dung trùng giờ tạo dòng chi tiết
+                $luc = $don->chiTiets->first()?->created_at;
+
                 DB::table('nguoi_dung_ma_giam')
                     ->where('user_id', $don->user_id)
-                    ->where('ma_giam_id', $don->ma_giam_id)
+                    ->where(function ($q) use ($don, $luc) {
+                        $q->where('ma_giam_id', $don->ma_giam_id);
+                        if ($luc) {
+                            $q->orWhere('ngay_su_dung', $luc);
+                        }
+                    })
                     ->update(['da_su_dung' => false, 'ngay_su_dung' => null]);
             }
 

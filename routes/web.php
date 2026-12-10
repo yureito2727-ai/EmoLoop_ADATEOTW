@@ -61,6 +61,10 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::resource('san-pham', SanPhamController::class)->except('show')->parameters(['san-pham' => 'sanPham']);
     Route::get('ton-kho', [SanPhamController::class, 'tonKho'])->name('ton-kho');
     Route::patch('ton-kho/{sanPham}', [SanPhamController::class, 'capNhatKho'])->name('ton-kho.update');
+    Route::get('don-hang', [\App\Http\Controllers\Admin\DonHangController::class, 'index'])->name('don-hang.index');
+    Route::get('don-hang/{donHang}', [\App\Http\Controllers\Admin\DonHangController::class, 'show'])->name('don-hang.show');
+    Route::patch('don-hang/{donHang}/tiep', [\App\Http\Controllers\Admin\DonHangController::class, 'tiep'])->name('don-hang.tiep');
+    Route::patch('don-hang/{donHang}/huy', [\App\Http\Controllers\Admin\DonHangController::class, 'huy'])->name('don-hang.huy');
 });
    
 Route::middleware('auth')->group(function () {
