@@ -67,6 +67,9 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::patch('don-hang/{donHang}/huy', [\App\Http\Controllers\Admin\DonHangController::class, 'huy'])->name('don-hang.huy');
     Route::resource('ma-giam', \App\Http\Controllers\Admin\MaGiamController::class)->except('show')->parameters(['ma-giam' => 'maGiam']);
     Route::patch('ma-giam/{maGiam}/bat-tat', [\App\Http\Controllers\Admin\MaGiamController::class, 'batTat'])->name('ma-giam.bat-tat');
+    Route::get('tai-khoan', [\App\Http\Controllers\Admin\TaiKhoanController::class, 'index'])->name('tai-khoan.index');
+    Route::patch('tai-khoan/{user}/vai-tro', [\App\Http\Controllers\Admin\TaiKhoanController::class, 'doiVaiTro'])->name('tai-khoan.vai-tro');
+    Route::get('thong-ke', [\App\Http\Controllers\Admin\ThongKeController::class, 'index'])->name('thong-ke');
 });
    
 Route::middleware('auth')->group(function () {
