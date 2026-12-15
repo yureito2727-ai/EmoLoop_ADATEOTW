@@ -8,7 +8,7 @@ class Chuong extends Model
 {
     protected $table = 'chuong';
 
-    protected $fillable = ['tieu_de', 'thu_tu', 'noi_dung', 'da_xuat_ban'];
+    protected $fillable = ['nhan_vat_id', 'tieu_de', 'thu_tu', 'noi_dung', 'da_xuat_ban'];
 
     protected $casts = [
         'noi_dung' => 'array',

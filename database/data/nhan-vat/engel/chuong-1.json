@@ -1,0 +1,95 @@
+{
+    "tieu_de": "Vòng lặp đầu tiên",
+    "da_xuat_ban": true,
+    "nen": "backgrounds/lop-hoc.jpg",
+    "dieu_kien": {
+        "hy": 10
+    },
+    "giai_doan": [
+        {
+            "id": 1,
+            "cot_moc": [
+                {
+                    "id": "g1-nho1",
+                    "nen": "backgrounds/lop-hoc.jpg",
+                    "loai": "nho",
+                    "thoai": [
+                        {
+                            "text": "Cậu cũng thấy hôm nay quen quen nhỉ?",
+                            "lua_chon": [
+                                {
+                                    "nen": "backgrounds/hanh-lang.jpg",
+                                    "diem": {
+                                        "ai": 1,
+                                        "hy": 4
+                                    },
+                                    "text": "Ừ, giống hệt hôm qua"
+                                },
+                                {
+                                    "diem": {
+                                        "o": 2,
+                                        "no": 1
+                                    },
+                                    "text": "Không, chắc cậu nhầm"
+                                }
+                            ],
+                            "nhan_vat": "engel"
+                        }
+                    ]
+                },
+                {
+                    "id": "g1-lon",
+                    "loai": "lon",
+                    "nhan_vat": "engel"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "cot_moc": [
+                {
+                    "id": "g2-nho1",
+                    "loai": "nho",
+                    "thoai": [
+                        {
+                            "text": "Mình có cảm giác đã nói câu này rồi.",
+                            "lua_chon": [
+                                {
+                                    "diem": {
+                                        "ai": 2,
+                                        "hy": 4
+                                    },
+                                    "text": "Kể mình nghe đi"
+                                },
+                                {
+                                    "diem": {
+                                        "o": 2
+                                    },
+                                    "text": "Đừng nghĩ nhiều"
+                                }
+                            ],
+                            "nhan_vat": "engel"
+                        }
+                    ]
+                },
+                {
+                    "id": "g2-lon",
+                    "loai": "lon",
+                    "nhan_vat": "engel"
+                }
+            ]
+        }
+    ],
+    "diem_khoi_dau": {
+        "o": 0,
+        "ai": 0,
+        "hy": 5,
+        "no": 0
+    },
+    "nguong_bieu_lo": {
+        "o": 8,
+        "ai": 8,
+        "hy": 8,
+        "no": 8
+    }
+}
