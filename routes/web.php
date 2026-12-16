@@ -8,6 +8,7 @@ use App\Http\Controllers\GameEngineController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\Admin\SanPhamController;
 use App\Http\Controllers\Admin\LoaiSanPhamController;
+use App\Http\Controllers\Admin\NhanVatController;
 use App\Http\Controllers\TaiKhoanController;
 use App\Http\Controllers\ThanhToanController;
 use App\Http\Controllers\TaiKhoanDonHangController;
@@ -70,6 +71,7 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::get('tai-khoan', [\App\Http\Controllers\Admin\TaiKhoanController::class, 'index'])->name('tai-khoan.index');
     Route::patch('tai-khoan/{user}/vai-tro', [\App\Http\Controllers\Admin\TaiKhoanController::class, 'doiVaiTro'])->name('tai-khoan.vai-tro');
     Route::get('thong-ke', [\App\Http\Controllers\Admin\ThongKeController::class, 'index'])->name('thong-ke');
+    Route::get('/nhan-vat', [NhanVatController::class, 'index'])->name('nhan-vat.index');
 });
    
 Route::middleware('auth')->group(function () {
