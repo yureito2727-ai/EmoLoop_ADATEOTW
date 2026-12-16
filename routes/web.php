@@ -72,6 +72,10 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::patch('tai-khoan/{user}/vai-tro', [\App\Http\Controllers\Admin\TaiKhoanController::class, 'doiVaiTro'])->name('tai-khoan.vai-tro');
     Route::get('thong-ke', [\App\Http\Controllers\Admin\ThongKeController::class, 'index'])->name('thong-ke');
     Route::get('/nhan-vat', [NhanVatController::class, 'index'])->name('nhan-vat.index');
+    Route::get('/nhan-vat/tao', [NhanVatController::class, 'create'])->name('nhan-vat.create');
+    Route::post('/nhan-vat', [NhanVatController::class, 'store'])->name('nhan-vat.store');
+    Route::get('/nhan-vat/{nhanVat}/sua', [NhanVatController::class, 'edit'])->name('nhan-vat.edit');
+    Route::put('/nhan-vat/{nhanVat}', [NhanVatController::class, 'update'])->name('nhan-vat.update');
 });
    
 Route::middleware('auth')->group(function () {
