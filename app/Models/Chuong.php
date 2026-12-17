@@ -30,5 +30,12 @@ class Chuong extends Model
         return $this->belongsTo(NhanVat::class, 'nhan_vat_id');
     }
 
-    
+    public function noiDungMang(): array
+    {
+        $nd = $this->noi_dung;
+        if (is_string($nd)) {
+            $nd = json_decode($nd, true);
+        }
+        return is_array($nd) ? $nd : [];
+    }
 }

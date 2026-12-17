@@ -24,8 +24,5 @@
 
 @include('admin.nhan-vat._anh-bieu-cam', ['nhanVat' => $nhanVat])
 
-<div class="card rounded-4 shadow-sm p-4 text-muted" style="max-width:640px">
-    <h5 class="mb-1">Chương</h5>
-    <p class="mb-0">Sẽ làm ở bước 4 (thêm chương, gắn file JSON).</p>
-</div>
+@include('admin.nhan-vat._chuong', ['nhanVat' => $nhanVat])
 @endsection

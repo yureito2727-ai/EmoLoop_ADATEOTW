@@ -9,6 +9,7 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\Admin\SanPhamController;
 use App\Http\Controllers\Admin\LoaiSanPhamController;
 use App\Http\Controllers\Admin\NhanVatController;
+use App\Http\Controllers\Admin\ChuongController;
 use App\Http\Controllers\TaiKhoanController;
 use App\Http\Controllers\ThanhToanController;
 use App\Http\Controllers\TaiKhoanDonHangController;
@@ -78,6 +79,11 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::put('/nhan-vat/{nhanVat}', [NhanVatController::class, 'update'])->name('nhan-vat.update');
     Route::post('/nhan-vat/{nhanVat}/anh', [NhanVatController::class, 'taiAnh'])->name('nhan-vat.anh.tai');
     Route::delete('/nhan-vat/{nhanVat}/anh', [NhanVatController::class, 'xoaAnh'])->name('nhan-vat.anh.xoa');
+    Route::post('/nhan-vat/{nhanVat}/chuong', [ChuongController::class, 'store'])->name('nhan-vat.chuong.store');
+    Route::put('/nhan-vat/{nhanVat}/chuong/{chuong}', [ChuongController::class, 'update'])->name('nhan-vat.chuong.update');
+    Route::patch('/nhan-vat/{nhanVat}/chuong/{chuong}/xuat-ban', [ChuongController::class, 'doiTrangThai'])->name('nhan-vat.chuong.xuat-ban');
+    Route::get('/nhan-vat/{nhanVat}/chuong/{chuong}/json', [ChuongController::class, 'taiJson'])->name('nhan-vat.chuong.json');
+    Route::delete('/nhan-vat/{nhanVat}/chuong/{chuong}', [ChuongController::class, 'destroy'])->name('nhan-vat.chuong.xoa');
 });
    
 Route::middleware('auth')->group(function () {
