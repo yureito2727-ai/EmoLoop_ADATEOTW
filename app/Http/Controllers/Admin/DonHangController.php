@@ -24,6 +24,7 @@ class DonHangController extends Controller
 
         $loc = $request->query('trang_thai');
         $q = trim($data['q'] ?? '');
+        $tuKhoa = mb_substr(trim((string) $request->query('dia_chi', '')), 0, 100);
         $ngay = $data['ngay'] ?? null;
         $pt = $request->query('pt');
         $pt = in_array($pt, ['cod', 'the'], true) ? $pt : null;
@@ -45,6 +46,14 @@ class DonHangController extends Controller
                 }
             }));
 
+        if ($tuKhoa !== '') {
+            $cacTu = array_slice(preg_split('/\s+/u', $tuKhoa, -1, PREG_SPLIT_NO_EMPTY), 0, 6);
+            foreach ($cacTu as $tu) {
+                // escape % _ \ để không bị hiểu là ký tự đại diện của LIKE
+                $query->where('dia_chi', 'like', '%' . addcslashes($tu, '%_\\') . '%');
+            }
+        }
+
         if ($ngay) {
             // Một ngày theo giờ Việt Nam, đổi sang múi giờ đang lưu trong database
             $dau = \Carbon\Carbon::createFromFormat('Y-m-d', $ngay, 'Asia/Ho_Chi_Minh')->startOfDay();
@@ -58,6 +67,7 @@ class DonHangController extends Controller
             'ds' => $query->orderBy($cot, $chieu)->orderBy('id', $chieu)->paginate(15)->withQueryString(),
             'loc' => $loc,
             'q' => $q,
+            'tuKhoa' => $tuKhoa,
             'ngay' => $ngay,
             'pt' => $pt,
             'sx' => $sx,
