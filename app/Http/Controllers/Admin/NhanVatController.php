@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Chuong;
+use App\Models\MaGiam;
 use App\Models\NhanVat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +18,19 @@ class NhanVatController extends Controller
         $dsNhanVat = NhanVat::withCount('chuongs')->orderBy('id')->get();
 
         return view('admin.nhan-vat.index', compact('dsNhanVat'));
+    }
+
+    public function show(NhanVat $nhanVat)
+    {
+        $dsChuong = Chuong::where('nhan_vat_id', $nhanVat->id)->orderBy('thu_tu')->get();
+
+        // Gom mã giảm giá theo chương bằng MỘT truy vấn (tránh N+1)
+        $maGiamTheoChuong = MaGiam::with('sanPham')
+            ->whereIn('chuong_id', $dsChuong->pluck('id'))
+            ->get()
+            ->groupBy('chuong_id');
+
+        return view('admin.nhan-vat.show', compact('nhanVat', 'dsChuong', 'maGiamTheoChuong'));
     }
 
     public function create()

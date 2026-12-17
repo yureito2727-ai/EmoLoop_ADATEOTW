@@ -8,7 +8,10 @@
         <h2 class="mb-0">Sửa nhân vật: {{ $nhanVat->ten }}</h2>
         <p class="text-muted mb-0">Thông tin, ảnh biểu cảm và chương của nhân vật.</p>
     </div>
-    <a href="{{ route('admin.nhan-vat.index') }}" class="btn btn-outline-dark rounded-pill px-4">← Về danh sách</a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.nhan-vat.show', $nhanVat) }}" class="btn btn-outline-dark rounded-pill px-4">Xem chi tiết</a>
+        <a href="{{ route('admin.nhan-vat.index') }}" class="btn btn-outline-dark rounded-pill px-4">← Về danh sách</a>
+    </div>
 </div>
 
 <form method="POST" action="{{ route('admin.nhan-vat.update', $nhanVat) }}" enctype="multipart/form-data"

@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0 pb-3">
-                    <a href="{{ url('/quan-tri/nhan-vat/'.$nv->id) }}" class="btn btn-outline-dark btn-sm rounded-pill">Xem chi tiết</a>
+                    <a href="{{ route('admin.nhan-vat.show', $nv) }}" class="btn btn-outline-dark btn-sm rounded-pill">Xem chi tiết</a>
                     <a href="{{ url('/quan-tri/nhan-vat/'.$nv->id.'/sua') }}" class="btn btn-dark btn-sm rounded-pill">Sửa</a>
                 </div>
             </div>
