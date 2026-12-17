@@ -51,4 +51,29 @@ class NhanVat extends Model
             ->filter(fn ($o) => Storage::disk('public')->exists("characters/{$this->thu_muc}/$o"))
             ->count();
     }
+
+    // 5 nhóm ảnh để dựng giao diện: bt (1 ô) + hy/no/ai/o (mỗi nhóm 4 ô)
+    public static function nhomAnh(): array
+    {
+        $ten = ['hy' => 'Hỷ', 'no' => 'Nộ', 'ai' => 'Ái', 'o' => 'Ố'];
+
+        $nhom = [
+            'bt' => [
+                'ten' => 'Bình thường (ảnh mặc định)',
+                'anh' => [['duong_dan' => 'bt/bt.png', 'nhan' => 'Ảnh mặc định']],
+            ],
+        ];
+
+        foreach ($ten as $ma => $tenCx) {
+            $anh = [['duong_dan' => "$ma/$ma.png", 'nhan' => "$tenCx thuần khiết"]];
+            foreach ($ten as $phu => $tenPhu) {
+                if ($phu !== $ma) {
+                    $anh[] = ['duong_dan' => "$ma/{$ma}_{$phu}.png", 'nhan' => "$tenCx + $tenPhu"];
+                }
+            }
+            $nhom[$ma] = ['ten' => "$tenCx chính", 'anh' => $anh];
+        }
+
+        return $nhom;
+    }
 }

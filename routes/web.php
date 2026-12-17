@@ -76,6 +76,8 @@ Route::middleware(['auth', 'admin'])->prefix('quan-tri')->name('admin.')->group(
     Route::post('/nhan-vat', [NhanVatController::class, 'store'])->name('nhan-vat.store');
     Route::get('/nhan-vat/{nhanVat}/sua', [NhanVatController::class, 'edit'])->name('nhan-vat.edit');
     Route::put('/nhan-vat/{nhanVat}', [NhanVatController::class, 'update'])->name('nhan-vat.update');
+    Route::post('/nhan-vat/{nhanVat}/anh', [NhanVatController::class, 'taiAnh'])->name('nhan-vat.anh.tai');
+    Route::delete('/nhan-vat/{nhanVat}/anh', [NhanVatController::class, 'xoaAnh'])->name('nhan-vat.anh.xoa');
 });
    
 Route::middleware('auth')->group(function () {

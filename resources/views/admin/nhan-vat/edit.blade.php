@@ -22,10 +22,7 @@
     </div>
 </form>
 
-<div class="card rounded-4 shadow-sm p-4 mb-4 text-muted" style="max-width:640px">
-    <h5 class="mb-1">Ảnh biểu cảm</h5>
-    <p class="mb-0">Sẽ làm ở bước 3 (17 ô ảnh: bt, hy, no, ai, o).</p>
-</div>
+@include('admin.nhan-vat._anh-bieu-cam', ['nhanVat' => $nhanVat])
 
 <div class="card rounded-4 shadow-sm p-4 text-muted" style="max-width:640px">
     <h5 class="mb-1">Chương</h5>

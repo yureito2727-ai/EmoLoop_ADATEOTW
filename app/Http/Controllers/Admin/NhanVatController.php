@@ -7,6 +7,7 @@ use App\Models\NhanVat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class NhanVatController extends Controller
 {
@@ -107,5 +108,38 @@ class NhanVatController extends Controller
     {
         $duoi = strtolower($request->file('anh')->getClientOriginalExtension());
         return $request->file('anh')->storeAs("characters/{$thuMuc}", "avatar.{$duoi}", 'public');
+    }
+
+    public function taiAnh(Request $request, NhanVat $nhanVat)
+    {
+        $request->validate([
+            // Chỉ chấp nhận đúng 17 đường dẫn chuẩn, chặn mọi đường dẫn tự bịa
+            'o_anh' => ['required', Rule::in(NhanVat::cacOAnh())],
+            'anh'   => ['required', 'image', 'mimes:png', 'max:4096'],
+        ], [], ['o_anh' => 'ô ảnh', 'anh' => 'ảnh']);
+
+        $o = $request->input('o_anh');
+
+        Storage::disk('public')->putFileAs(
+            "characters/{$nhanVat->thu_muc}/" . dirname($o),
+            $request->file('anh'),
+            basename($o)
+        );
+
+        return redirect(route('admin.nhan-vat.edit', $nhanVat) . '#anh-bieu-cam')
+            ->with('ok', "Đã lưu ảnh {$o}.");
+    }
+
+    public function xoaAnh(Request $request, NhanVat $nhanVat)
+    {
+        $request->validate([
+            'o_anh' => ['required', Rule::in(NhanVat::cacOAnh())],
+        ]);
+
+        $o = $request->input('o_anh');
+        Storage::disk('public')->delete("characters/{$nhanVat->thu_muc}/{$o}");
+
+        return redirect(route('admin.nhan-vat.edit', $nhanVat) . '#anh-bieu-cam')
+            ->with('ok', "Đã xóa ảnh {$o}.");
     }
 }
