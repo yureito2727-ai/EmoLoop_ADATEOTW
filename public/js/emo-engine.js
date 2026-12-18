@@ -171,9 +171,49 @@
     }
   }
 
+  const TOC_DO_CHU = 35;
+  const NGHI_DAU_CAU = 6;
+  const GIAM_CHUYEN_DONG = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chay = { h: null, toanVan: '', dang: false, khiXong: null };
+
+  function hienDayDu() {
+    clearTimeout(chay.h);
+    chay.h = null;
+    el.thoai.textContent = chay.toanVan;
+    chay.dang = false;
+    const xong = chay.khiXong;
+    chay.khiXong = null;
+    if (xong) xong();
+  }
+
+  function chayChu(text, khiXong) {
+    clearTimeout(chay.h);
+    chay.toanVan = text;
+    chay.khiXong = khiXong;
+    chay.dang = true;
+
+    const ky = Array.from(text);
+    if (!ky.length || GIAM_CHUYEN_DONG) return hienDayDu();
+
+    const hien = document.createElement('span');
+    const an = document.createElement('span');
+    an.style.visibility = 'hidden';
+    el.thoai.replaceChildren(hien, an);
+
+    let n = 0;
+    const tiep = () => {
+      n++;
+      hien.textContent = ky.slice(0, n).join('');
+      an.textContent = ky.slice(n).join('');
+      if (n >= ky.length) return hienDayDu();
+      const nghi = '.,!?…'.includes(ky[n - 1]) && /\s/.test(ky[n]);
+      chay.h = setTimeout(tiep, nghi ? TOC_DO_CHU * NGHI_DAU_CAU : TOC_DO_CHU);
+    };
+    chay.h = setTimeout(tiep, TOC_DO_CHU);
+  }
+
   function hienThoai(t) {
     el.ten.textContent = tenHienThi(t.nhan_vat);
-    el.thoai.textContent = t.text || '';
     el.chon.innerHTML = '';
 
     const coChon = Array.isArray(t.lua_chon) && t.lua_chon.length;
@@ -187,11 +227,19 @@
         });
       });
     }
-    // Có lựa chọn thì khóa khung thoại; không có thì bấm khung thoại để sang câu kế
-    el.khung.disabled = !!coChon;
-    el.goiY.hidden = !!coChon;
-    el.nx.hidden = !!coChon;
-    if (!coChon) el.khung.focus({ preventScroll: true });
+
+    el.chon.hidden = !!coChon;
+    el.khung.disabled = false;
+    el.goiY.hidden = true;
+    el.nx.hidden = true;
+    el.khung.focus({ preventScroll: true });
+
+    chayChu(t.text || '', () => {
+      el.chon.hidden = false;
+      el.khung.disabled = !!coChon;
+      el.goiY.hidden = !!coChon;
+      el.nx.hidden = !!coChon;
+    });
   }
 
   function buoc() {
@@ -360,6 +408,7 @@
   function noiNut() {
     // Màn chơi: khung thoại và menu
     el.khung.addEventListener('click', () => {
+      if (chay.dang) return hienDayDu();
       if (el.khung.disabled) return;
       st.k++;
       buoc();

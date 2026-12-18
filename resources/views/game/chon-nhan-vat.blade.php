@@ -4,6 +4,7 @@
 @section('body_class', 'page-game')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/chon-nhan-vat.css') }}">
 <div class="cn-wrap">
     <div class="cn-head">
         <a class="cn-back" href="{{ url('/') }}" aria-label="Quay lại màn hình chính">
@@ -14,64 +15,91 @@
     </div>
 
     <section class="cn-card" aria-label="Chọn nhân vật">
-        <h2>Chọn nhân vật</h2>
-        <div class="cn-stage">
-            <button class="cn-arrow" id="cnPrev" type="button" aria-label="Nhân vật trước">
-                <svg viewBox="0 0 36 36"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fc2"/><stop offset="1" stop-color="#ffdd57"/></linearGradient></defs><path d="M28 5 L8 18 L28 31 Z" fill="url(#gp)" stroke="url(#gp)" stroke-width="3" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="cn-track" id="cnTrack">
-                @forelse ($nhanVats as $nv)
-                    <a class="cn-char" href="{{ route('game.chuong-ds', $nv) }}" aria-label="Chọn {{ $nv->ten }}">
-                        @if ($nv->anh)
-                            <img src="{{ asset('storage/'.$nv->anh) }}" alt="{{ $nv->ten }}">
-                        @else
-                            <div class="cn-ph">Ảnh nhân vật</div>
-                        @endif
-                        <div class="cn-label">
-                            <b>{{ $nv->ten }}</b>
-                            @if ($nv->mo_ta)<span>{{ $nv->mo_ta }}</span>@endif
-                        </div>
-                    </a>
-                @empty
-                    <p class="cn-empty">Chưa có nhân vật nào.</p>
-                @endforelse
-            </div>
-            <button class="cn-arrow" id="cnNext" type="button" aria-label="Nhân vật sau">
-                <svg viewBox="0 0 36 36"><defs><linearGradient id="gn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fc2"/><stop offset="1" stop-color="#ffdd57"/></linearGradient></defs><path d="M8 5 L28 18 L8 31 Z" fill="url(#gn)" stroke="url(#gn)" stroke-width="3" stroke-linejoin="round"/></svg>
-            </button>
+        <div class="tc-bar">
+            <h2>Chọn nhân vật</h2>
+            <label class="tc-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="search" id="tcQ" placeholder="Tìm theo tên nhân vật" autocomplete="off" aria-label="Tìm nhân vật theo tên">
+            </label>
         </div>
+
+        <div class="tc-grid" id="tcGrid">
+            @forelse ($nhanVats as $nv)
+                @php $tt = ($trangThai ?? [])[$nv->id] ?? null; @endphp
+                <a class="tc-card" href="{{ route('game.chuong-ds', $nv) }}"
+                   data-ten="{{ $nv->ten }}" aria-label="Chọn {{ $nv->ten }}">
+                    @if ($nv->anh)
+                        <img class="tc-img" src="{{ asset('storage/'.$nv->anh) }}" alt="{{ $nv->ten }}" loading="lazy">
+                    @else
+                        <div class="tc-ph">Ảnh nhân vật</div>
+                    @endif
+
+                    @if ($tt)
+                        <span class="tc-badge {{ $tt['loai'] === 'da_chinh_phuc' ? 'is-done' : '' }}">
+                            @if ($tt['loai'] === 'da_chinh_phuc')
+                                Đã chinh phục
+                            @else
+                                Đang chơi{{ !empty($tt['chuong']) ? ' · Chương '.$tt['chuong'] : '' }}
+                            @endif
+                        </span>
+                    @else
+                        <span class="tc-badge is-new">Mới</span>
+                    @endif
+
+                    <div class="tc-label">
+                        <b>{{ $nv->ten }}</b>
+                        @if ($nv->mo_ta)<span>{{ $nv->mo_ta }}</span>@endif
+                    </div>
+                </a>
+            @empty
+                <p class="tc-none">Chưa có nhân vật nào.</p>
+            @endforelse
+        </div>
+
+        <p class="tc-none" id="tcNone" hidden>Không tìm thấy nhân vật nào khớp với tên bạn gõ.</p>
     </section>
 </div>
-@endsection
 
-@push('scripts')
 <script>
 (function () {
-    var track = document.getElementById('cnTrack');
-    var prev = document.getElementById('cnPrev');
-    var next = document.getElementById('cnNext');
+    var grid = document.getElementById('tcGrid');
+    var none = document.getElementById('tcNone');
+    var q = document.getElementById('tcQ');
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.tc-card'));
+    var coHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var giamChuyenDong = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function sync() {
-        var max = track.scrollWidth - track.clientWidth;
-        prev.disabled = track.scrollLeft <= 2;
-        next.disabled = track.scrollLeft >= max - 2;
-        var hide = max <= 2 ? 'hidden' : '';
-        prev.style.visibility = hide;
-        next.style.visibility = hide;
+    /* Tìm theo tên (bỏ dấu tiếng Việt) */
+    function boDau(s) {
+        return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
     }
+    q.addEventListener('input', function () {
+        var k = boDau(q.value), thay = 0;
+        cards.forEach(function (c) {
+            var ok = !k || boDau(c.dataset.ten).indexOf(k) !== -1;
+            c.hidden = !ok;
+            if (ok) thay++;
+        });
+        none.hidden = thay > 0 || !cards.length;
+    });
 
-    function step(d) {
-        var c = track.querySelector('.cn-char');
-        if (!c) return;
-        var gap = parseFloat(getComputedStyle(track).columnGap || 0);
-        track.scrollBy({ left: d * (c.offsetWidth + gap) });
+    /* Thẻ nghiêng nhẹ theo chuột */
+    if (coHover && !giamChuyenDong) {
+        cards.forEach(function (card) {
+            card.addEventListener('mousemove', function (ev) {
+                var r = card.getBoundingClientRect();
+                var x = (ev.clientX - r.left) / r.width - 0.5;
+                var y = (ev.clientY - r.top) / r.height - 0.5;
+                card.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+                card.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+            });
+            card.addEventListener('mouseleave', function () {
+                card.style.removeProperty('--rx');
+                card.style.removeProperty('--ry');
+            });
+        });
     }
-
-    prev.addEventListener('click', function () { step(-1); });
-    next.addEventListener('click', function () { step(1); });
-    track.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    sync();
 })();
 </script>
-@endpush
+@endsection
