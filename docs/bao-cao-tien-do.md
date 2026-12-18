@@ -25,9 +25,9 @@
 - Cập nhật hồ sơ: tên, số điện thoại, địa chỉ, đổi mật khẩu
 - **Avatar có crop trong trình duyệt**: kéo-thả, zoom, canvas 512×512 (`account-modal.blade.php`, `ho-so.blade.php`)
 
-### Màn hình chính ⚠️ Xong một phần
-- `home.blade.php` hiện chỉ có 1 nút **Play** → `/game`; thiết kế yêu cầu hai nút (Xem shop và Chơi game)
-- Header (`layouts/app.blade.php`) đã có link **SHOP** → `/shop` trong nav trái
+### Màn hình chính
+- `home.blade.php` có đầy đủ hai nút **Play** (`route('game.nhan-vat')`) và **Xem shop** (`/shop`), nền ảnh toàn màn hình
+- Header (`layouts/app.blade.php`) dùng logo **Emo Loop** và icon Shop/Giỏ hàng, trong suốt ở trang chủ, nền tối ở các trang khác; **Giới thiệu** chuyển xuống footer
 
 ### Shop
 - Danh sách (`/shop`), lọc loại/tìm kiếm/voucher/sắp xếp, chi tiết (`/san-pham/{id}`)
@@ -72,7 +72,7 @@
 |---|------|------------|------------|
 | 1 | Model + dữ liệu mẫu | ✅ Xong | 13 models, `Emo_loop.sql`, commit `10a45e2` |
 | 2 | Breeze (auth) | ✅ Xong | `app/Http/Controllers/Auth/`, commit `669d01b` |
-| 3 | Màn hình chính | ⚠️ Xong một phần | `home.blade.php` có 1 nút Play; thiếu nút Xem shop |
+| 3 | Màn hình chính | ✅ Xong | `home.blade.php` có nút Play và Xem shop; `layouts/app.blade.php` nav logo/icon + trong suốt ở trang chủ |
 | 4 | Shop | ✅ Xong | `ProductController`, `shop/index.blade.php`, `shop/show.blade.php`, commit `663ab43` |
 | 5 | Giỏ hàng + đặt hàng | ✅ Xong | `GioHangController`, `ThanhToanController`, commit `69e2c68` |
 | 6 | Engine game | ✅ Xong (cơ bản) | `GameController`, `GameEngineController`, `emo-engine.js`, commit `041f783`–`266df0b` |
@@ -97,7 +97,6 @@
 ## 5. Việc tiếp theo (tối đa 5 mục)
 
 1. **Làm bước 7 – điểm nối game và shop**: thêm API endpoint (POST) ghi vào `nguoi_dung_vat_pham`, `nguoi_dung_nhan_vat`, `nguoi_dung_ma_giam` khi người chơi đạt điều kiện kết thúc chương hoặc chinh phục nhân vật; nối nút "Chương tiếp theo" trong `emo-engine.js` vào endpoint này (câu placeholder hiện ghi "nối ở bước 5", cần đổi thành bước 7 khi làm)
-2. **Bổ sung nút Xem shop ở màn hình chính** — `home.blade.php` thêm nút "Xem shop" → `/shop` bên cạnh nút Play hiện có
 3. **Sửa middleware auth** — bọc các route đơn hàng và chuyển tài khoản cuối file `web.php` vào nhóm `middleware('auth')` đúng cách
 4. **Làm trang quản trị** — tạo thư mục `Admin/`, viết `SanPhamController` và `LoaiSanPhamController`, bật lại nhóm route `quan-tri` (kèm middleware `admin`)
 5. **Đồng bộ `Emo_loop.sql`** — thêm `anh_san_pham`, `dia_chi`, các cột mới vào file SQL. Lưu ý: file hiện có `DROP TABLE` nên **không chạy được trên DB đang có dữ liệu**; migrations là nguồn chính, SQL chỉ để dựng DB mới từ đầu

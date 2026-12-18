@@ -17,28 +17,28 @@
     <header class="site-header">
         <nav class="site-nav">
             <div class="nav-left">
-                <a href="{{ url('/') }}" class="pill pill-soft">HOME</a>
-                <a href="{{ url('/shop') }}" class="pill pill-soft">SHOP</a>
-                <a href="{{ url('/gioi-thieu') }}" class="pill pill-soft">Giới thiệu</a>
+                <a href="{{ url('/') }}" class="nav-logo" aria-label="Emo Loop - Trang chủ">Emo Loop</a>
+                <a href="{{ url('/shop') }}" class="nav-icon {{ request()->is('shop*', 'san-pham*') ? 'is-active' : '' }}" title="Shop" aria-label="Shop">
+                    <i class="bi bi-shop"></i>
+                </a>
             </div>
-            
+
             <div class="nav-right">
                 @auth
-                    <a href="{{ url('/gio-hang') }}" class="pill pill-yellow">
-                        <i class="bi bi-cart3"></i> Giỏ hàng
-                        @php $soGio = \App\Models\GioHang::where('user_id', auth()->id())->count(); @endphp
+                    @php $soGio = \App\Models\GioHang::where('user_id', auth()->id())->count(); @endphp
+                    <a href="{{ url('/gio-hang') }}" class="nav-icon {{ request()->is('gio-hang*') ? 'is-active' : '' }}" title="Giỏ hàng" aria-label="Giỏ hàng">
+                        <i class="bi bi-cart3"></i>
                         <span class="cart-badge" id="cartBadge" @if(!$soGio) style="display:none" @endif>{{ $soGio }}</span>
-                        </a>
-                       <a href="{{ route('tai-khoan.ho-so') }}" class="avatar" title="{{ auth()->user()->name }}" aria-label="Tài khoản">
+                    </a>
+                    <a href="{{ route('tai-khoan.ho-so') }}" class="avatar" title="{{ auth()->user()->name }}" aria-label="Tài khoản">
                         @if (auth()->user()->avatar)
-                         <img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="Avatar">
+                            <img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="Avatar">
                         @else
-                          <span class="avatar-letter">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-                         @endif
-                        </a>
+                            <span class="avatar-letter">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                        @endif
+                    </a>
                     <form method="POST" action="{{ url('/logout') }}" class="m-0">
                         @csrf
-                    
                     </form>
                 @else
                     <a href="{{ url('/login') }}" class="pill pill-outline">Đăng nhập</a>
@@ -88,6 +88,7 @@
                 <li>hello@emoloop.test</li>
                 <li>0900 000 000</li>
                 <li>TP. Cần Thơ</li>
+                <li><a href="{{ url('/gioi-thieu') }}">Giới thiệu</a></li>
                 <li><a href="#">Điều khoản sử dụng</a></li>
             </ul>
         </div>
