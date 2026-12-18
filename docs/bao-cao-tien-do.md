@@ -34,7 +34,8 @@
 - Thư viện ảnh phụ tối đa 6 ảnh (`AnhSanPham`, attribute `thuVienAnh`)
 - Dòng voucher tự động trên thẻ sản phẩm (`getDongVoucherAttribute`)
 - Khối **"Có thể bạn cũng thích"**: 4 sản phẩm ngẫu nhiên cùng hiển thị, còn hàng (`shop/show.blade.php` + `ProductController::show`)
-- Nút **Sửa sản phẩm** hiển thị cho admin (`$laAdmin = auth()->user()->laQuanTri()`): `shop/index.blade.php` dòng 84–86; `PATCH /san-pham/{id}` kiểm tra `laQuanTri()` bên trong controller, **không có middleware admin ở route**
+- Nút **Sửa sản phẩm** hiển thị cho admin (`$laAdmin = auth()->user()->laQuanTri()`): `shop/index.blade.php`, `PATCH /san-pham/{id}` kiểm tra `laQuanTri()` bên trong controller, **không có middleware admin ở route**
+- Đã làm lại giao diện trang danh sách sản phẩm (`shop/index.blade.php`, `public/css/shop.css`, `SanPham::getNhanGiamAttribute`) (18/12/2026)
 
 ### Giỏ hàng & Thanh toán
 - CRUD giỏ hàng đầy đủ, JSON API — commit `69e2c68`

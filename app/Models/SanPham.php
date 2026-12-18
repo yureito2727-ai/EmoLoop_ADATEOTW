@@ -65,6 +65,24 @@ class SanPham extends Model
         return $this->maGiamHieuLuc->first()?->mo_ta ?? '';
     }
 
+    // Nhãn giảm giá ngắn gọn ở góc ảnh sản phẩm (ví dụ -15% hoặc -20.000đ)
+    public function getNhanGiamAttribute(): ?string
+    {
+        $m = $this->maGiamHieuLuc->first();
+        if (! $m) {
+            return null;
+        }
+
+        if (in_array($m->loai_giam, ['phan_tram', '%'], true)) {
+            $val = (float) $m->gia_tri;
+            $num = $val == (int) $val ? (int) $val : $val;
+
+            return '-' . $num . '%';
+        }
+
+        return '-' . number_format((float) $m->gia_tri, 0, ',', '.') . 'đ';
+    }
+
     public function anhPhu()
 {
     return $this->hasMany(AnhSanPham::class)->orderBy('thu_tu');

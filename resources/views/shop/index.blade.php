@@ -9,13 +9,10 @@
 
 @section('content')
 @php $laAdmin = auth()->check() && auth()->user()->laQuanTri(); @endphp
+@php $tenLoai = optional($loais->firstWhere('id', $loaiId))->ten ?? 'Shop'; @endphp
 <div class="shop-wrap">
-        <a class="shop-back" href="{{ url('/') }}" aria-label="Về trang chủ" title="Về trang chủ">
-        <i class="bi bi-arrow-left"></i>
-        </a>
-
-    {{-- Thanh bên: loại sản phẩm --}}
     <aside class="shop-side" aria-label="Loại sản phẩm">
+        <h2 class="shop-side-title">Danh mục</h2>
         @foreach ($loais as $loai)
             <a class="shop-cat"
                href="{{ route('shop', array_merge(request()->except('loai'), ['loai' => $loai->id])) }}"
@@ -25,14 +22,25 @@
         @endforeach
     </aside>
 
-    <section>
-        {{-- Thanh công cụ: tìm kiếm, lọc voucher, sắp xếp --}}
-                @if (session('status'))
+    <section class="shop-main">
+        <nav class="shop-crumb" aria-label="Đường dẫn">
+            <a href="{{ url('/') }}">Trang chủ</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span>Shop</span>
+        </nav>
+
+        <div class="shop-head">
+            <h1 class="shop-title">{{ $tenLoai }}</h1>
+            <span class="shop-count">{{ $sanPhams->count() }} sản phẩm</span>
+        </div>
+
+        @if (session('status'))
             <div class="shop-flash" role="status">{{ session('status') }}</div>
         @endif
         @if ($errors->any() && old('edit_id'))
             <div class="shop-flash err" role="alert">Chưa lưu được, xem lỗi trong cửa sổ sửa.</div>
         @endif
+
         <form class="shop-toolbar" method="GET" action="{{ route('shop') }}">
             <input type="hidden" name="loai" value="{{ $loaiId }}">
 
@@ -56,34 +64,38 @@
             </div>
         </form>
 
-        {{-- Lưới sản phẩm --}}
         <div class="shop-grid">
             @forelse ($sanPhams as $sp)
-                <article class="shop-card">
+                @php $tk = (int) $sp->ton_kho; @endphp
+                <article class="shop-card {{ $tk > 0 ? '' : 'is-out' }}">
                     <a class="shop-link" href="{{ route('san-pham.show', $sp) }}">
                         <div class="shop-img">
                             @if ($sp->anh)
                                 <img src="{{ asset('storage/' . $sp->anh) }}" alt="{{ $sp->ten }}" loading="lazy">
                             @else
-                                Ảnh sản phẩm
+                                <span class="shop-noimg" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            @endif
+                            @if ($sp->nhan_giam)
+                                <span class="shop-badge">{{ $sp->nhan_giam }}</span>
                             @endif
                         </div>
                         <div class="shop-info">
                             <h3>{{ $sp->ten }}</h3>
-                            <span class="shop-price">
-                                {{ number_format($sp->gia, 0, ',', '.') }}đ
-                                <small>· {{ $sp->ton_kho > 0 ? 'Còn ' . $sp->ton_kho : 'Hết hàng' }}</small>
-                            </span>
+                            <div class="shop-meta">
+                                <span class="shop-price">{{ number_format($sp->gia, 0, ',', '.') }}đ</span>
+                                <small class="shop-stock {{ $tk <= 0 ? 'out' : ($tk <= 5 ? 'low' : '') }}">{{ $tk > 0 ? 'Còn ' . $tk : 'Hết hàng' }}</small>
+                            </div>
                             @if ($sp->dong_voucher)
-                                <span class="shop-voucher has">{{ $sp->dong_voucher }}</span>
-                            @else
-                                <span class="shop-voucher">Chưa có voucher</span>
+                                <span class="shop-voucher" title="{{ $sp->dong_voucher }}">
+                                    <i class="bi bi-controller" aria-hidden="true"></i>
+                                    <span>{{ $sp->dong_voucher }}</span>
+                                </span>
                             @endif
                         </div>
                     </a>
-                                        @if ($laAdmin)
-                        <button type="button" class="shop-edit" data-bs-toggle="modal" data-bs-target="#suaSp{{ $sp->id }}">
-                            <i class="bi bi-pencil-square"></i> Sửa
+                    @if ($laAdmin)
+                        <button type="button" class="shop-edit" title="Sửa sản phẩm" aria-label="Sửa {{ $sp->ten }}" data-bs-toggle="modal" data-bs-target="#suaSp{{ $sp->id }}">
+                            <i class="bi bi-pencil-fill"></i>
                         </button>
                     @endif
                 </article>
