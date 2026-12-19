@@ -33,7 +33,7 @@
 
 /* --- Hàng trên: quay lại, tiến trình, menu --- */
 .gm-top { display: grid; grid-template-columns: 56px 1fr 120px; align-items: center; gap: 16px; }
-.gm-back { width: 56px; height: 56px; border-radius: 50%; background: var(--gm-grad); border: 0; display: grid; place-items: center; color: #1a1a1a; text-decoration: none; }
+.gm-back { width: 52px; height: 52px; border-radius: 50%; background: var(--gm-card); border: 0; display: grid; place-items: center; color: var(--gm-ink); text-decoration: none; }
 .gm-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .gm-menu { justify-self: end; height: 46px; padding: 0 26px; border: 0; border-radius: 999px; background: #ffe04d; font-weight: 800; color: #1a1a1a !important; }
 
@@ -151,8 +151,8 @@ body.tk-mode main { background: #000; color: #f5f3f4; }
   max-width: 1080px; margin: 0 auto; padding: 32px 24px 24px; position: relative;
 }
 .tk-head { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; margin-bottom: 28px; }
-.tk-back { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--tk-grad); display: grid; place-items: center; color: #1a1a1a; cursor: pointer; }
-.tk-back:hover { filter: brightness(1.08); }
+.tk-back { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--tk-line); background: #0e0e10; display: grid; place-items: center; color: #f5f3f4; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.tk-back:hover { background: #18181c; border-color: rgba(255, 255, 255, .35); transform: translateX(-2px); }
 .tk-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tk-title { text-align: center; }
 .tk-title h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; margin: 0; font-weight: 800; display: inline-block; background: var(--tk-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }

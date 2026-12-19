@@ -18,11 +18,14 @@
 @section('content')
 <div class="pd-wrap">
 
-    {{-- Nút quay về shop (đúng loại sản phẩm đang xem) --}}
-    <a class="pd-back" href="{{ route('shop', ['loai' => $sp->loai_san_pham_id]) }}"
-       aria-label="Quay lại cửa hàng" title="Quay lại cửa hàng">
-        <i class="bi bi-arrow-left"></i>
-    </a>
+    {{-- Đường dẫn quay lại shop (đúng loại sản phẩm đang xem) --}}
+    <nav class="pd-crumb" aria-label="Đường dẫn">
+        <a href="{{ url('/') }}">Trang chủ</a>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <a href="{{ route('shop', ['loai' => $sp->loai_san_pham_id]) }}">Shop</a>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <span>{{ $sp->ten }}</span>
+    </nav>
 
     <div class="pd-product"
          data-ten="{{ $sp->ten }}"
