@@ -1,39 +1,29 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+@extends('layouts.auth')
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+@section('title', 'Đặt mật khẩu mới – Emo Loop')
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+@section('form')
+<form method="POST" action="{{ route('password.store') }}" class="auth-form" novalidate>
+    @csrf
+    <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+    <div class="auth-field @error('email') invalid @enderror">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ old('email', $request->email) }}" autocomplete="email" required autofocus>
+        @error('email')<span class="auth-msg">{{ $message }}</span>@enderror
+    </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+    <div class="auth-field @error('password') invalid @enderror">
+        <label for="password">Mật khẩu mới</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        @error('password')<span class="auth-msg">{{ $message }}</span>@enderror
+    </div>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
+    <div class="auth-field">
+        <label for="password_confirmation">Nhập lại mật khẩu mới</label>
+        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+    </div>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    <button class="auth-btn" type="submit">Đặt mật khẩu mới</button>
+</form>
+@endsection

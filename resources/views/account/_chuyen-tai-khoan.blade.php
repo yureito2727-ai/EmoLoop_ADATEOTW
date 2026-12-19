@@ -71,6 +71,8 @@
                         @error('password', 'them_tk')<span class="auth-msg">{{ $message }}</span>@enderror
                     </div>
 
+                    <a href="{{ route('password.request') }}" target="_blank" rel="noopener" class="acct-forgot">Quên mật khẩu?</a>
+
                     <button class="auth-btn" type="submit">Đăng nhập và chuyển</button>
                 </div>
             </form>
@@ -97,6 +99,8 @@
 .acct-switch-add:hover { border-color: #ffd36b; color: #fff; }
 .acct-modal { background: #17121d; color: #f3eef6; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; }
 .acct-modal .modal-header { border-bottom: 1px solid rgba(255,255,255,.08); }
+.acct-forgot { display: block; text-align: right; margin: -4px 0 12px; font-size: .85rem; color: #ffd36b; text-decoration: none; }
+.acct-forgot:hover { text-decoration: underline; color: #ffd36b; }
 </style>
 @endpush
 

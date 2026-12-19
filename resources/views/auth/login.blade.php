@@ -5,6 +5,9 @@
 @section('form')
 <form method="POST" action="{{ route('login') }}" class="auth-form" novalidate>
     @csrf
+    @if (session('status'))
+        <p class="auth-note">{{ session('status') }}</p>
+    @endif
     <div class="auth-field @error('email') invalid @enderror">
         <label for="email">Email</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="ban@email.com" autocomplete="email" required autofocus>
@@ -21,6 +24,7 @@
         <label class="auth-check">
             <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> Ghi nhớ đăng nhập
         </label>
+                <a href="{{ route('password.request') }}">Quên mật khẩu?</a>
     </div>
 
     <div class="auth-or"><span>hoặc</span></div>

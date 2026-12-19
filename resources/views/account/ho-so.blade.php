@@ -5,6 +5,9 @@
 
 @section('panel')
 @php($u = auth()->user())
+@if (session('ok_password'))
+    <div class="acc-ok">{{ session('ok_password') }}</div>
+@endif
 <div class="acct-card acc-modal">
     <form id="accProfileForm" method="POST" action="{{ route('tai-khoan.update') }}" enctype="multipart/form-data" class="auth-form" novalidate>
         @csrf

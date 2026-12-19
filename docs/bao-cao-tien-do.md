@@ -1,6 +1,6 @@
 # Báo cáo tiến độ – EmoLoop
 
-> Cập nhật: 2026-11-29 · Nguồn: git log, routes/web.php, app/Models, app/Http/Controllers, resources/views, public/js, public/css, database/migrations, Emo_loop.sql
+> Cập nhật: 2026-12-19 · Nguồn: git log, routes/web.php, app/Models, app/Http/Controllers, resources/views, public/js, public/css, database/migrations, Emo_loop.sql
 
 ---
 
@@ -21,6 +21,7 @@
 
 ### Auth
 - Đăng ký (thêm `so_dien_thoai`, Việt hoá), đăng nhập, quên mật khẩu, đặt lại, xác minh email, xác nhận mật khẩu — commit `669d01b`
+- Quên mật khẩu & đặt lại mật khẩu: bỏ `middleware('guest')` khỏi 4 route `password.*` để dùng được khi đang đăng nhập, chuyển hướng về `tai-khoan.ho-so` (kèm `ok_password`) nếu đang đăng nhập, đồng bộ giao diện `auth/forgot-password` và `auth/reset-password` theo `layouts.auth`, thêm link "Quên mật khẩu?" (`target="_blank"`) trong modal thêm tài khoản (`_chuyen-tai-khoan.blade.php`) và bổ sung `Lang/vi/passwords.php` (19/12/2026)
 - Chuyển tài khoản nhanh: `ChuyenTaiKhoanController` + `GhiNhoTaiKhoanDangNhap` listener — commit `71c2494`
 - Cập nhật hồ sơ: tên, số điện thoại, địa chỉ, đổi mật khẩu
 - **Avatar có crop trong trình duyệt**: kéo-thả, zoom, canvas 512×512 (`account-modal.blade.php`, `ho-so.blade.php`)
